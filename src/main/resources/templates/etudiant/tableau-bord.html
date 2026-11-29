@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon PFE')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1 th:text="'Bonjour ' + ${etudiant.nomComplet}">Bonjour</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte" th:unless="${#lists.isEmpty(invitations)}">
+			<h2>Invitations de binôme</h2>
+			<table>
+				<tr>
+					<th>Sujet</th>
+					<th>Proposé par</th>
+					<th>Entreprise</th>
+					<th>Réponse</th>
+				</tr>
+				<tr th:each="inv : ${invitations}">
+					<td th:text="${inv.titre}"></td>
+					<td th:text="${inv.nomsEtudiants}"></td>
+					<td th:text="${inv.entreprise}"></td>
+					<td>
+						<div class="actions">
+							<form th:action="@{/etudiant/invitations/{id}/confirmer(id=${inv.id})}" method="post">
+								<button type="submit" class="bouton bouton-succes bouton-petit">Confirmer</button>
+							</form>
+							<form th:action="@{/etudiant/invitations/{id}/refuser(id=${inv.id})}" method="post">
+								<button type="submit" class="bouton bouton-danger bouton-petit">Refuser</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte" th:if="${pfe == null}">
+			<h2>Aucun PFE pour le moment</h2>
+			<p th:if="${etudiant.niveau.name() == 'LICENCE'}">En licence, le PFE se fait en binôme : déposez votre sujet
+				en indiquant le matricule de votre coéquipier, ou confirmez une invitation reçue.</p>
+			<p th:if="${etudiant.niveau.name() == 'INGENIEUR'}">En cycle ingénieur, le PFE se fait en monôme.</p>
+			<a class="bouton" th:href="@{/etudiant/sujet}">Déposer mon sujet</a>
+		</div>
+
+		<th:block th:if="${pfe != null}">
+			<div class="grille">
+				<div class="stat">
+					<div class="libelle">État du PFE</div>
+					<div th:replace="~{fragments/layout :: statut(${pfe.statut})}"></div>
+				</div>
+				<div class="stat">
+					<div class="libelle">Encadrant</div>
+					<div th:text="${pfe.encadrant != null} ? ${pfe.encadrant.nomComplet} : 'Pas encore choisi'"></div>
+				</div>
+				<div class="stat">
+					<div class="libelle">Soutenance</div>
+					<div th:if="${pfe.soutenance != null}"
+						th:text="${#temporals.format(pfe.soutenance.dateSoutenance, 'dd/MM/yyyy')} + ' à ' + ${pfe.soutenance.heureDebut}"></div>
+					<div th:if="${pfe.soutenance == null}">Non planifiée</div>
+				</div>
+			</div>
+
+			<div class="carte">
+				<h2 th:text="${pfe.titre}"></h2>
+				<dl class="details">
+					<dt>Étudiant(s)</dt>
+					<dd th:text="${pfe.nomsEtudiants}"></dd>
+					<th:block th:if="${pfe.binomeInvite != null}">
+						<dt>Binôme</dt>
+						<dd th:text="'En attente de confirmation de ' + ${pfe.binomeInvite.nomComplet}"></dd>
+					</th:block>
+					<dt>Entreprise d'accueil</dt>
+					<dd th:text="${pfe.entreprise}"></dd>
+					<dt>Technologies</dt>
+					<dd th:text="${pfe.technologies}"></dd>
+					<th:block th:if="${pfe.soutenance != null}">
+						<dt>Salle et horaire</dt>
+						<dd th:text="${pfe.soutenance.salle} + ', de ' + ${pfe.soutenance.heureDebut} + ' à ' + ${pfe.soutenance.heureFin}"></dd>
+					</th:block>
+				</dl>
+				<div class="actions">
+					<a class="bouton bouton-secondaire" th:href="@{/pfe/{id}(id=${pfe.id})}">Voir le détail</a>
+					<th:block th:if="${pfe.statut.name() == 'DEPOSE'}">
+						<a class="bouton" th:href="@{/etudiant/sujet}">Modifier le sujet</a>
+						<form th:action="@{/etudiant/sujet/supprimer}" method="post"
+							onsubmit="return confirm('Supprimer définitivement ce sujet ?');">
+							<button type="submit" class="bouton bouton-danger">Supprimer</button>
+						</form>
+					</th:block>
+				</div>
+			</div>
+
+			<div class="carte" th:if="${pfe.soutenance != null}">
+				<h2>Résultat</h2>
+				<th:block th:if="${resultat != null}">
+					<div class="note" th:text="${resultat.note} + ' / 20'"></div>
+					<p><strong>Mention :</strong> <span th:text="${resultat.mention.libelle}"></span></p>
+					<p th:if="${resultat.remarques}"><strong>Remarques du jury :</strong> <span th:text="${resultat.remarques}"></span></p>
+				</th:block>
+				<p class="vide" th:if="${resultat == null}">Le résultat n'est pas encore publié.</p>
+			</div>
+		</th:block>
+	</main>
+</body>
+</html>

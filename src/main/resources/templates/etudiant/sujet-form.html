@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon sujet')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1 th:text="${pfe == null} ? 'Déposer mon sujet de PFE' : 'Modifier mon sujet de PFE'"></h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+		<div class="carte">
+			<form class="formulaire" th:action="@{/etudiant/sujet}" th:object="${sujetForm}" method="post">
+				<div class="champ">
+					<label for="titre">Titre</label>
+					<input type="text" th:field="*{titre}">
+					<span class="erreur-champ" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}"></span>
+				</div>
+				<div class="champ">
+					<label for="description">Description</label>
+					<textarea th:field="*{description}"></textarea>
+					<span class="erreur-champ" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+				</div>
+				<div class="champ">
+					<label for="technologies">Technologies</label>
+					<input type="text" th:field="*{technologies}" placeholder="Spring Boot, Angular, MySQL">
+					<span class="erreur-champ" th:if="${#fields.hasErrors('technologies')}" th:errors="*{technologies}"></span>
+				</div>
+				<div class="ligne">
+					<div class="champ">
+						<label for="entreprise">Entreprise d'accueil</label>
+						<input type="text" th:field="*{entreprise}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('entreprise')}" th:errors="*{entreprise}"></span>
+					</div>
+					<div class="champ">
+						<label for="encadrantProfessionnel">Encadrant professionnel (facultatif)</label>
+						<input type="text" th:field="*{encadrantProfessionnel}">
+					</div>
+				</div>
+				<div class="champ" th:if="${etudiant.niveau.name() == 'LICENCE' and (pfe == null or !pfe.complet)}">
+					<label for="matriculeBinome">Matricule du binôme</label>
+					<input type="text" th:field="*{matriculeBinome}">
+					<span class="aide">Votre coéquipier devra confirmer l'invitation depuis son espace.</span>
+				</div>
+				<p class="aide" th:if="${etudiant.niveau.name() == 'INGENIEUR'}">Cycle ingénieur : le sujet est déposé en monôme.</p>
+				<div class="actions">
+					<button type="submit" class="bouton">Enregistrer</button>
+					<a class="bouton bouton-secondaire" th:href="@{/etudiant/tableau-bord}">Annuler</a>
+				</div>
+			</form>
+		</div>
+	</main>
+</body>
+</html>
