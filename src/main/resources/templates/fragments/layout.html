@@ -40,5 +40,18 @@
 		<div class="alerte alerte-erreur" th:if="${erreur}" th:text="${erreur}"></div>
 	</div>
 
+	<span th:fragment="statut(statut)" th:class="'badge badge-' + ${statut.name()}" th:text="${statut.libelle}"></span>
+
+	<div th:fragment="pagination(page, formulaire)" class="pagination" th:if="${page.totalPages > 1}">
+		<button type="submit" name="page" th:value="${page.number - 1}" th:attr="form=${formulaire}"
+			class="bouton bouton-secondaire bouton-petit" th:disabled="${page.first}">&laquo;</button>
+		<button type="submit" name="page" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:value="${i}"
+			th:attr="form=${formulaire}" th:text="${i + 1}"
+			th:class="${i == page.number} ? 'bouton bouton-petit courante' : 'bouton bouton-secondaire bouton-petit'"></button>
+		<button type="submit" name="page" th:value="${page.number + 1}" th:attr="form=${formulaire}"
+			class="bouton bouton-secondaire bouton-petit" th:disabled="${page.last}">&raquo;</button>
+		<span class="aide" th:text="${page.totalElements} + ' résultat(s)'"></span>
+	</div>
+
 </body>
 </html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Paramètres')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Paramètres de la campagne PFE</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+		<div class="carte">
+			<form class="formulaire" th:action="@{/admin/parametres}" method="post">
+				<div class="champ">
+					<label for="anneeUniversitaire">Année universitaire courante</label>
+					<input type="text" id="anneeUniversitaire" name="anneeUniversitaire" placeholder="2026-2027"
+						th:value="${parametres.anneeUniversitaire}">
+				</div>
+				<div class="champ">
+					<label for="dateLimite">Date limite de désistement des enseignants</label>
+					<input type="date" id="dateLimite" name="dateLimite" th:value="${parametres.dateLimiteDesistement}">
+					<span class="aide">Après cette date, un enseignant ne peut plus se désister d'un PFE.</span>
+				</div>
+				<div class="actions">
+					<button type="submit" class="bouton">Enregistrer</button>
+				</div>
+			</form>
+		</div>
+	</main>
+</body>
+</html>

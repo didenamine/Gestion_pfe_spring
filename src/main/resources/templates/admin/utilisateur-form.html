@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouvel utilisateur')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Créer un enseignant ou un administrateur</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+		<div class="carte">
+			<form class="formulaire" th:action="@{/admin/utilisateurs/nouveau}" th:object="${utilisateurForm}" method="post">
+				<div class="ligne">
+					<div class="champ">
+						<label for="prenom">Prénom</label>
+						<input type="text" th:field="*{prenom}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></span>
+					</div>
+					<div class="champ">
+						<label for="nom">Nom</label>
+						<input type="text" th:field="*{nom}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></span>
+					</div>
+				</div>
+				<div class="champ">
+					<label for="email">Email</label>
+					<input type="email" th:field="*{email}">
+					<span class="erreur-champ" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+				</div>
+				<div class="champ">
+					<label for="motDePasse">Mot de passe initial</label>
+					<input type="password" th:field="*{motDePasse}">
+					<span class="erreur-champ" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></span>
+				</div>
+				<div class="ligne">
+					<div class="champ">
+						<label for="role">Rôle</label>
+						<select th:field="*{role}">
+							<option value="ENSEIGNANT">Enseignant</option>
+							<option value="ADMINISTRATEUR">Administrateur</option>
+						</select>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+					</div>
+					<div class="champ">
+						<label for="quotaMax">Nombre maximum de PFE encadrables</label>
+						<input type="number" min="0" max="20" th:field="*{quotaMax}">
+						<span class="aide">Utilisé uniquement pour les enseignants.</span>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('quotaMax')}" th:errors="*{quotaMax}"></span>
+					</div>
+				</div>
+				<div class="actions">
+					<button type="submit" class="bouton">Créer le compte</button>
+					<a class="bouton bouton-secondaire" th:href="@{/admin/utilisateurs}">Annuler</a>
+				</div>
+			</form>
+		</div>
+	</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Utilisateurs')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Utilisateurs</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<div class="actions">
+				<form id="recherche" th:action="@{/admin/utilisateurs}" method="get" class="actions">
+					<select name="role" onchange="this.form.submit()">
+						<option value="">Tous les rôles</option>
+						<option th:each="r : ${roles}" th:value="${r}" th:text="${r.libelle}"
+							th:selected="${r == roleChoisi}"></option>
+					</select>
+				</form>
+				<a class="bouton" th:href="@{/admin/utilisateurs/nouveau}">Nouvel enseignant / administrateur</a>
+			</div>
+		</div>
+
+		<div class="carte">
+			<table>
+				<tr>
+					<th>Nom</th>
+					<th>Email</th>
+					<th>Rôle</th>
+					<th>Informations</th>
+				</tr>
+				<tr th:each="u : ${page.content}">
+					<td th:text="${u.nomComplet}"></td>
+					<td th:text="${u.email}"></td>
+					<td><span class="badge" th:text="${u.role.libelle}"></span></td>
+					<td>
+						<th:block th:if="${u.role.name() == 'ETUDIANT'}">
+							<span th:text="${u.matricule} + ' - ' + ${u.filiere.libelle} + ' - ' + ${u.niveau.libelle}"></span>
+						</th:block>
+						<form th:if="${u.role.name() == 'ENSEIGNANT'}" class="actions"
+							th:action="@{/admin/enseignants/{id}/quota(id=${u.id})}" method="post">
+							<label th:for="'quota' + ${u.id}">Quota</label>
+							<input type="number" min="0" max="20" name="quota" th:id="'quota' + ${u.id}"
+								th:value="${u.quotaMax}" style="width: 80px">
+							<button type="submit" class="bouton bouton-petit">Mettre à jour</button>
+						</form>
+					</td>
+				</tr>
+			</table>
+			<div th:replace="~{fragments/layout :: pagination(${page}, 'recherche')}"></div>
+		</div>
+	</main>
+</body>
+</html>
