@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscription')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<div class="carte">
+			<h1>Inscription étudiant</h1>
+			<div th:replace="~{fragments/layout :: messages}"></div>
+			<form class="formulaire" th:action="@{/inscription}" th:object="${inscriptionForm}" method="post">
+				<div class="ligne">
+					<div class="champ">
+						<label for="prenom">Prénom</label>
+						<input type="text" th:field="*{prenom}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></span>
+					</div>
+					<div class="champ">
+						<label for="nom">Nom</label>
+						<input type="text" th:field="*{nom}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></span>
+					</div>
+				</div>
+				<div class="champ">
+					<label for="email">Email</label>
+					<input type="email" th:field="*{email}">
+					<span class="erreur-champ" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+				</div>
+				<div class="ligne">
+					<div class="champ">
+						<label for="matricule">Matricule</label>
+						<input type="text" th:field="*{matricule}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('matricule')}" th:errors="*{matricule}"></span>
+					</div>
+					<div class="champ">
+						<label for="filiere">Filière</label>
+						<select th:field="*{filiere}">
+							<option value="">-- Choisir --</option>
+							<option th:each="f : ${filieres}" th:value="${f}" th:text="${f.libelle}"></option>
+						</select>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('filiere')}" th:errors="*{filiere}"></span>
+					</div>
+				</div>
+				<div class="champ">
+					<label for="niveau">Niveau</label>
+					<select th:field="*{niveau}">
+						<option value="">-- Choisir --</option>
+						<option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.libelle}"></option>
+					</select>
+					<span class="aide">Ingénieur : PFE en monôme. Licence : PFE en binôme.</span>
+					<span class="erreur-champ" th:if="${#fields.hasErrors('niveau')}" th:errors="*{niveau}"></span>
+				</div>
+				<div class="ligne">
+					<div class="champ">
+						<label for="motDePasse">Mot de passe</label>
+						<input type="password" th:field="*{motDePasse}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></span>
+					</div>
+					<div class="champ">
+						<label for="confirmation">Confirmation</label>
+						<input type="password" th:field="*{confirmation}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('motsDePasseIdentiques')}"
+							th:errors="*{motsDePasseIdentiques}"></span>
+					</div>
+				</div>
+				<div class="actions">
+					<button type="submit" class="bouton">S'inscrire</button>
+					<a th:href="@{/login}">J'ai déjà un compte</a>
+				</div>
+			</form>
+		</div>
+	</main>
+</body>
+</html>
