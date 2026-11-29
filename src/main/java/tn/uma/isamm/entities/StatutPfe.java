@@ -16,4 +16,14 @@ public enum StatutPfe {
 	public String getLibelle() {
 		return libelle;
 	}
+
+	public boolean peutPasserA(StatutPfe cible) {
+		return switch (this) {
+		case DEPOSE -> cible == VALIDE;
+		case VALIDE -> cible == ENCADRE;
+		case ENCADRE -> cible == VALIDE || cible == SOUTENANCE_PLANIFIEE;
+		case SOUTENANCE_PLANIFIEE -> cible == ENCADRE || cible == SOUTENU;
+		case SOUTENU -> false;
+		};
+	}
 }
