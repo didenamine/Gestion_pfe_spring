@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord enseignant')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1 th:text="'Bonjour ' + ${enseignant.nomComplet}">Bonjour</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="grille">
+			<div class="stat">
+				<div class="libelle" th:text="'Quota utilisé (' + ${annee} + ')'">Quota utilisé</div>
+				<div class="valeur" th:text="${nbEncadres} + ' / ' + ${enseignant.quotaMax}">0 / 0</div>
+			</div>
+			<div class="stat">
+				<div class="libelle">Places restantes</div>
+				<div class="valeur" th:text="${quotaRestant}">0</div>
+			</div>
+			<div class="stat">
+				<div class="libelle">Total PFE encadrés</div>
+				<div class="valeur" th:text="${#lists.size(pfes)}">0</div>
+			</div>
+		</div>
+
+		<div class="carte">
+			<div class="actions" style="justify-content: space-between; align-items: center;">
+				<h2>Mes PFE encadrés</h2>
+				<a class="bouton" th:href="@{/enseignant/sujets}">Choisir un sujet disponible</a>
+			</div>
+
+			<p class="vide" th:if="${#lists.isEmpty(pfes)}">Vous n'encadrez aucun PFE pour le moment.</p>
+
+			<table th:unless="${#lists.isEmpty(pfes)}">
+				<tr>
+					<th>Titre</th>
+					<th>Étudiant(s)</th>
+					<th>Entreprise</th>
+					<th>Filière / Niveau</th>
+					<th>Année</th>
+					<th>Statut</th>
+				</tr>
+				<tr th:each="p : ${pfes}">
+					<td th:text="${p.titre}"></td>
+					<td th:text="${p.nomsEtudiants}"></td>
+					<td th:text="${p.entreprise}"></td>
+					<td th:text="${p.filiere.libelle} + ' - ' + ${p.niveau.libelle}"></td>
+					<td th:text="${p.anneeUniversitaire}"></td>
+					<td><span th:replace="~{fragments/layout :: statut(${p.statut})}"></span></td>
+				</tr>
+			</table>
+		</div>
+	</main>
+</body>
+</html>

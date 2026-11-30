@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sujets disponibles')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Sujets disponibles à l'encadrement</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<div class="actions" style="justify-content: space-between; align-items: center;">
+				<span th:text="'Quota actuel : ' + ${nbEncadres} + ' / ' + ${enseignant.quotaMax}"></span>
+				<a class="bouton bouton-secondaire" th:href="@{/enseignant/tableau-bord}">Retour au tableau de bord</a>
+			</div>
+		</div>
+
+		<form id="recherche" th:action="@{/enseignant/sujets}" method="get"></form>
+
+		<div class="carte">
+			<p class="vide" th:if="${page.empty}">Aucun sujet validé sans encadrant n'est disponible actuellement.</p>
+
+			<table th:unless="${page.empty}">
+				<tr>
+					<th>Titre</th>
+					<th>Étudiant(s)</th>
+					<th>Entreprise</th>
+					<th>Technologies</th>
+					<th>Filière / Niveau</th>
+					<th>Action</th>
+				</tr>
+				<tr th:each="p : ${page.content}">
+					<td th:text="${p.titre}"></td>
+					<td th:text="${p.nomsEtudiants}"></td>
+					<td th:text="${p.entreprise}"></td>
+					<td th:text="${p.technologies}"></td>
+					<td th:text="${p.filiere.libelle} + ' - ' + ${p.niveau.libelle}"></td>
+					<td>
+						<form th:action="@{/enseignant/sujets/choisir}" method="post"
+							onsubmit="return confirm('Confirmer le choix de ce sujet ?');">
+							<input type="hidden" name="pfeId" th:value="${p.id}">
+							<button type="submit" class="bouton bouton-petit"
+								th:disabled="${!quotaDisponible}">Choisir</button>
+						</form>
+					</td>
+				</tr>
+			</table>
+
+			<div th:replace="~{fragments/layout :: pagination(${page}, 'recherche')}"></div>
+		</div>
+	</main>
+</body>
+</html>

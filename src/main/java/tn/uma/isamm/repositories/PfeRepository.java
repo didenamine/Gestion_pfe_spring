@@ -23,6 +23,8 @@ public interface PfeRepository extends JpaRepository<Pfe, Long> {
 
 	List<Pfe> findByStatutOrderByDateDepotAsc(StatutPfe statut);
 
+	Page<Pfe> findByStatutAndEncadrantIsNullOrderByDateDepotAsc(StatutPfe statut, Pageable pageable);
+
 	List<Pfe> findByEncadrantOrderByStatutAsc(Enseignant encadrant);
 
 	List<Pfe> findByBinomeInvite(Etudiant etudiant);
