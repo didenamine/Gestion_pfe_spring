@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +47,31 @@ public class GestionEncadrement {
 		Enseignant enseignant = enseignantRepository.findById(enseignantId)
 				.orElseThrow(() -> new RegleMetierException("Enseignant introuvable"));
 		return compterEncadres(enseignant) < enseignant.getQuotaMax();
+	}
+
+	@Transactional
+	@PreAuthorize("hasRole('ENSEIGNANT')")
+	public void seDesister(Long enseignantId, Long pfeId) {
+		Enseignant enseignant = enseignantRepository.findById(enseignantId)
+				.orElseThrow(() -> new RegleMetierException("Enseignant introuvable"));
+		Pfe pfe = gestionPfe.chercherPfe(pfeId);
+
+		if (pfe.getEncadrant() == null || !pfe.getEncadrant().getId().equals(enseignantId)) {
+			throw new AccessDeniedException("Vous n'êtes pas l'encadrant de ce PFE");
+		}
+		if (pfe.getStatut() != StatutPfe.ENCADRE) {
+			throw new RegleMetierException(
+					"Le désistement est impossible : la soutenance est déjà planifiée ou le PFE est dans un état incompatible");
+		}
+		if (!gestionParametres.desistementAutorise()) {
+			throw new RegleMetierException(
+					"La date limite de désistement est dépassée : le "
+					+ gestionParametres.getParametres().getDateLimiteDesistement());
+		}
+
+		pfe.setEncadrant(null);
+		gestionPfe.changerStatut(pfe, StatutPfe.VALIDE);
+		pfeRepository.save(pfe);
 	}
 
 	@Transactional

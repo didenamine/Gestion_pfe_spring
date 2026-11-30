@@ -7,6 +7,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -38,6 +39,7 @@ public class EnseignantControleur {
 		model.addAttribute("quotaRestant", Math.max(0, enseignant.getQuotaMax() - nbEncadres));
 		model.addAttribute("annee", gestionParametres.getAnneeUniversitaire());
 		model.addAttribute("pfes", gestionEncadrement.listerPfesEncadres(enseignant));
+		model.addAttribute("desistementAutorise", gestionParametres.desistementAutorise());
 		return "enseignant/tableau-bord";
 	}
 
@@ -62,5 +64,17 @@ public class EnseignantControleur {
 			redirectAttributes.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/enseignant/sujets";
+	}
+
+	@PostMapping("/pfe/{id}/desister")
+	public String seDesister(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
+		try {
+			Enseignant enseignant = gestionUtilisateurs.chercherEnseignant(principal.getName());
+			gestionEncadrement.seDesister(enseignant.getId(), id);
+			redirectAttributes.addFlashAttribute("message", "Vous vous êtes désisté de l'encadrement de ce PFE");
+		} catch (RegleMetierException e) {
+			redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+		}
+		return "redirect:/enseignant/tableau-bord";
 	}
 }

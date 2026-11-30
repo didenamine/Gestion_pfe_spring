@@ -38,6 +38,7 @@
 					<th>Filière / Niveau</th>
 					<th>Année</th>
 					<th>Statut</th>
+					<th>Action</th>
 				</tr>
 				<tr th:each="p : ${pfes}">
 					<td th:text="${p.titre}"></td>
@@ -46,6 +47,14 @@
 					<td th:text="${p.filiere.libelle} + ' - ' + ${p.niveau.libelle}"></td>
 					<td th:text="${p.anneeUniversitaire}"></td>
 					<td><span th:replace="~{fragments/layout :: statut(${p.statut})}"></span></td>
+					<td>
+						<form th:if="${p.statut.name() == 'ENCADRE'}"
+							th:action="@{/enseignant/pfe/{id}/desister(id=${p.id})}" method="post"
+							onsubmit="return confirm('Confirmer le désistement ? Le sujet redeviendra disponible.');">
+							<button type="submit" class="bouton bouton-danger bouton-petit"
+								th:disabled="${!desistementAutorise}">Se désister</button>
+						</form>
+					</td>
 				</tr>
 			</table>
 		</div>
