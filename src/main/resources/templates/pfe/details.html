@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Détail du PFE')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1 th:text="${pfe.titre}"></h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<div class="actions" style="margin-bottom: 14px">
+				<span th:replace="~{fragments/layout :: statut(${pfe.statut})}"></span>
+				<span class="badge" th:text="${pfe.niveau.libelle}"></span>
+				<span class="badge" th:text="${pfe.anneeUniversitaire}"></span>
+			</div>
+			<dl class="details">
+				<dt>Description</dt>
+				<dd th:text="${pfe.description}"></dd>
+				<dt>Étudiant(s)</dt>
+				<dd th:text="${pfe.nomsEtudiants}"></dd>
+				<dt>Filière</dt>
+				<dd th:text="${pfe.filiere.libelle}"></dd>
+				<dt>Technologies</dt>
+				<dd th:text="${pfe.technologies}"></dd>
+				<dt>Entreprise d'accueil</dt>
+				<dd th:text="${pfe.entreprise}"></dd>
+				<dt>Encadrant professionnel</dt>
+				<dd th:text="${pfe.encadrantProfessionnel != null} ? ${pfe.encadrantProfessionnel} : '-'"></dd>
+				<dt>Encadrant académique</dt>
+				<dd th:text="${pfe.encadrant != null} ? ${pfe.encadrant.nomComplet} : 'Aucun'"></dd>
+				<dt>Date de dépôt</dt>
+				<dd th:text="${#temporals.format(pfe.dateDepot, 'dd/MM/yyyy')}"></dd>
+				<th:block th:if="${pfe.binomeInvite != null}">
+					<dt>Binôme invité</dt>
+					<dd th:text="${pfe.binomeInvite.nomComplet} + ' (en attente de confirmation)'"></dd>
+				</th:block>
+			</dl>
+			<div class="actions" sec:authorize="hasRole('ADMINISTRATEUR')">
+				<form th:if="${pfe.statut.name() == 'DEPOSE'}" th:action="@{/admin/pfe/{id}/valider(id=${pfe.id})}" method="post">
+					<button type="submit" class="bouton bouton-succes">Valider la conformité du sujet</button>
+				</form>
+				<a th:if="${pfe.statut.name() == 'ENCADRE'}" class="bouton"
+					th:href="@{/admin/soutenances/planifier/{id}(id=${pfe.id})}">Planifier la soutenance</a>
+			</div>
+			<div class="actions" sec:authorize="hasRole('ENSEIGNANT')">
+				<form th:if="${pfe.statut.name() == 'VALIDE' and pfe.encadrant == null}"
+					th:action="@{/enseignant/sujets/{id}/choisir(id=${pfe.id})}" method="post">
+					<button type="submit" class="bouton bouton-succes">Encadrer ce sujet</button>
+				</form>
+			</div>
+		</div>
+
+		<div class="carte" th:if="${pfe.soutenance != null}">
+			<h2>Soutenance</h2>
+			<dl class="details">
+				<dt>Date et horaire</dt>
+				<dd th:text="${#temporals.format(pfe.soutenance.dateSoutenance, 'dd/MM/yyyy')} + ', ' + ${pfe.soutenance.heureDebut} + ' - ' + ${pfe.soutenance.heureFin}"></dd>
+				<dt>Salle</dt>
+				<dd th:text="${pfe.soutenance.salle}"></dd>
+			</dl>
+			<table>
+				<tr>
+					<th>Membre du jury</th>
+					<th>Rôle</th>
+				</tr>
+				<tr th:each="m : ${pfe.soutenance.jury}">
+					<td th:text="${m.enseignant.nomComplet}"></td>
+					<td th:text="${m.role.libelle}"></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte" th:if="${accesResultat != null and pfe.soutenance != null}">
+			<h2>Résultat (confidentiel)</h2>
+			<th:block th:if="${resultat != null}">
+				<div class="note" th:text="${resultat.note} + ' / 20'"></div>
+				<p><strong>Mention :</strong> <span th:text="${resultat.mention.libelle}"></span></p>
+				<p th:if="${resultat.remarques}"><strong>Remarques :</strong> <span th:text="${resultat.remarques}"></span></p>
+				<p class="aide" th:unless="${resultat.valide}">Résultat saisi mais pas encore validé.</p>
+			</th:block>
+			<p class="vide" th:if="${resultat == null}">Aucun résultat publié pour le moment.</p>
+		</div>
+	</main>
+</body>
+</html>
