@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recherche des PFE')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Recherche des PFE et des sujets</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<form id="recherche" class="filtres" th:action="@{/admin/pfe}" th:object="${recherche}" method="get">
+				<div class="champ">
+					<label for="statut">Statut</label>
+					<select th:field="*{statut}">
+						<option value="">Tous</option>
+						<option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"></option>
+					</select>
+				</div>
+				<div class="champ">
+					<label for="filiere">Filière</label>
+					<select th:field="*{filiere}">
+						<option value="">Toutes</option>
+						<option th:each="f : ${filieres}" th:value="${f}" th:text="${f.libelle}"></option>
+					</select>
+				</div>
+				<div class="champ">
+					<label for="entreprise">Entreprise</label>
+					<input type="text" th:field="*{entreprise}">
+				</div>
+				<div class="champ">
+					<label for="encadrantId">Encadrant</label>
+					<select th:field="*{encadrantId}">
+						<option value="">Tous</option>
+						<option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nomComplet}"></option>
+					</select>
+				</div>
+				<div class="champ">
+					<label for="annee">Année universitaire</label>
+					<select th:field="*{annee}">
+						<option value="">Toutes</option>
+						<option th:each="a : ${annees}" th:value="${a}" th:text="${a}"></option>
+					</select>
+				</div>
+				<div class="champ">
+					<label for="tri">Trier par</label>
+					<select th:field="*{tri}">
+						<option value="dateDepot">Date de dépôt</option>
+						<option value="titre">Titre</option>
+						<option value="entreprise">Entreprise</option>
+						<option value="statut">Statut</option>
+						<option value="filiere">Filière</option>
+						<option value="anneeUniversitaire">Année</option>
+					</select>
+				</div>
+				<div class="champ">
+					<label for="sens">Ordre</label>
+					<select th:field="*{sens}">
+						<option value="desc">Décroissant</option>
+						<option value="asc">Croissant</option>
+					</select>
+				</div>
+				<div class="champ">
+					<label for="taille">Par page</label>
+					<select th:field="*{taille}">
+						<option value="5">5</option>
+						<option value="10">10</option>
+						<option value="20">20</option>
+					</select>
+				</div>
+				<button type="submit" class="bouton">Rechercher</button>
+			</form>
+		</div>
+
+		<div class="carte">
+			<p class="vide" th:if="${page.empty}">Aucun PFE ne correspond à ces critères.</p>
+			<table th:unless="${page.empty}">
+				<tr>
+					<th>Titre</th>
+					<th>Étudiant(s)</th>
+					<th>Filière</th>
+					<th>Entreprise</th>
+					<th>Encadrant</th>
+					<th>Année</th>
+					<th>Statut</th>
+					<th></th>
+				</tr>
+				<tr th:each="p : ${page.content}">
+					<td th:text="${p.titre}"></td>
+					<td th:text="${p.nomsEtudiants}"></td>
+					<td th:text="${p.filiere.libelle}"></td>
+					<td th:text="${p.entreprise}"></td>
+					<td th:text="${p.encadrant != null} ? ${p.encadrant.nomComplet} : '-'"></td>
+					<td th:text="${p.anneeUniversitaire}"></td>
+					<td><span th:replace="~{fragments/layout :: statut(${p.statut})}"></span></td>
+					<td>
+						<div class="actions">
+							<a class="bouton bouton-secondaire bouton-petit" th:href="@{/pfe/{id}(id=${p.id})}">Détail</a>
+							<form th:if="${p.statut.name() == 'DEPOSE'}" th:action="@{/admin/pfe/{id}/valider(id=${p.id})}"
+								method="post">
+								<button type="submit" class="bouton bouton-succes bouton-petit">Valider</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			</table>
+			<div th:replace="~{fragments/layout :: pagination(${page}, 'recherche')}"></div>
+		</div>
+	</main>
+</body>
+</html>
