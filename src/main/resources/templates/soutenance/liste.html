@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Soutenances')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Soutenances</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<h2>PFE à planifier</h2>
+			<p class="vide" th:if="${#lists.isEmpty(nonPlanifies)}">Aucun PFE encadré en attente de planification.</p>
+			<table th:unless="${#lists.isEmpty(nonPlanifies)}">
+				<tr>
+					<th>PFE</th>
+					<th>Étudiant(s)</th>
+					<th>Encadrant</th>
+					<th></th>
+				</tr>
+				<tr th:each="p : ${nonPlanifies}">
+					<td th:text="${p.titre}"></td>
+					<td th:text="${p.nomsEtudiants}"></td>
+					<td th:text="${p.encadrant.nomComplet}"></td>
+					<td><a class="bouton bouton-petit" th:href="@{/admin/soutenances/planifier/{id}(id=${p.id})}">Planifier</a></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte">
+			<h2>Soutenances planifiées</h2>
+			<p class="vide" th:if="${#lists.isEmpty(soutenances)}">Aucune soutenance.</p>
+			<table th:unless="${#lists.isEmpty(soutenances)}">
+				<tr>
+					<th>Date</th>
+					<th>Horaire</th>
+					<th>Salle</th>
+					<th>PFE</th>
+					<th>Jury</th>
+					<th>Résultat</th>
+					<th>Actions</th>
+				</tr>
+				<tr th:each="s : ${soutenances}">
+					<td th:text="${#temporals.format(s.dateSoutenance, 'dd/MM/yyyy')}"></td>
+					<td th:text="${s.heureDebut} + ' - ' + ${s.heureFin}"></td>
+					<td th:text="${s.salle}"></td>
+					<td><a th:href="@{/pfe/{id}(id=${s.pfe.id})}" th:text="${s.pfe.titre}"></a></td>
+					<td>
+						<div th:each="m : ${s.jury}" th:text="${m.role.libelle} + ' : ' + ${m.enseignant.nomComplet}"></div>
+					</td>
+					<td>
+						<span th:if="${s.resultat == null}" class="vide">Non saisi</span>
+						<span th:if="${s.resultat != null and !s.resultat.valide}" class="badge">Brouillon</span>
+						<span th:if="${s.resultat != null and s.resultat.valide}" class="badge badge-SOUTENU"
+							th:text="${s.resultat.note} + ' / 20'"></span>
+					</td>
+					<td>
+						<div class="actions">
+							<a class="bouton bouton-petit" th:href="@{/admin/soutenances/{id}/resultat(id=${s.id})}">Résultat</a>
+							<form th:if="${s.resultat == null or !s.resultat.valide}"
+								th:action="@{/admin/soutenances/{id}/annuler(id=${s.id})}" method="post"
+								onsubmit="return confirm('Annuler cette soutenance ?');">
+								<button type="submit" class="bouton bouton-danger bouton-petit">Annuler</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</main>
+</body>
+</html>

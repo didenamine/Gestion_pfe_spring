@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Planifier une soutenance')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Planifier une soutenance</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<h2 th:text="${pfe.titre}"></h2>
+			<p>
+				<strong>Étudiant(s) :</strong> <span th:text="${pfe.nomsEtudiants}"></span><br>
+				<strong>Encadrant (membre de droit du jury) :</strong>
+				<span th:text="${pfe.encadrant != null} ? ${pfe.encadrant.nomComplet} : 'Aucun'"></span>
+			</p>
+		</div>
+
+		<div class="carte">
+			<form class="formulaire" th:action="@{/admin/soutenances/planifier/{id}(id=${pfe.id})}"
+				th:object="${soutenanceForm}" method="post">
+				<div class="ligne">
+					<div class="champ">
+						<label for="dateSoutenance">Date</label>
+						<input type="date" th:field="*{dateSoutenance}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('dateSoutenance')}" th:errors="*{dateSoutenance}"></span>
+					</div>
+					<div class="champ">
+						<label for="salle">Salle</label>
+						<input type="text" th:field="*{salle}" placeholder="A12">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('salle')}" th:errors="*{salle}"></span>
+					</div>
+				</div>
+				<div class="ligne">
+					<div class="champ">
+						<label for="heureDebut">Heure de début</label>
+						<input type="time" th:field="*{heureDebut}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('heureDebut')}" th:errors="*{heureDebut}"></span>
+					</div>
+					<div class="champ">
+						<label for="heureFin">Heure de fin</label>
+						<input type="time" th:field="*{heureFin}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('heureFin')}" th:errors="*{heureFin}"></span>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('horairesCoherents')}" th:errors="*{horairesCoherents}"></span>
+					</div>
+				</div>
+				<div class="ligne">
+					<div class="champ">
+						<label for="presidentId">Président</label>
+						<select th:field="*{presidentId}">
+							<option value="">-- Choisir --</option>
+							<option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nomComplet}"></option>
+						</select>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('presidentId')}" th:errors="*{presidentId}"></span>
+					</div>
+					<div class="champ">
+						<label for="rapporteurId">Rapporteur</label>
+						<select th:field="*{rapporteurId}">
+							<option value="">-- Choisir --</option>
+							<option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nomComplet}"></option>
+						</select>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('rapporteurId')}" th:errors="*{rapporteurId}"></span>
+					</div>
+				</div>
+				<div class="champ">
+					<label for="membreId">Autre membre (facultatif)</label>
+					<select th:field="*{membreId}">
+						<option value="">-- Aucun --</option>
+						<option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nomComplet}"></option>
+					</select>
+				</div>
+				<div class="actions">
+					<button type="submit" class="bouton">Planifier</button>
+					<a class="bouton bouton-secondaire" th:href="@{/admin/soutenances}">Annuler</a>
+				</div>
+			</form>
+		</div>
+	</main>
+</body>
+</html>
