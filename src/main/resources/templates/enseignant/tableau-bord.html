@@ -9,52 +9,74 @@
 
 		<div class="grille">
 			<div class="stat">
-				<div class="libelle" th:text="'Quota utilisé (' + ${annee} + ')'">Quota utilisé</div>
-				<div class="valeur" th:text="${nbEncadres} + ' / ' + ${enseignant.quotaMax}">0 / 0</div>
+				<div class="valeur" th:text="${encadres}">0</div>
+				<div class="libelle">PFE encadrés</div>
 			</div>
 			<div class="stat">
+				<div class="valeur" th:text="${enseignant.quotaMax}">0</div>
+				<div class="libelle">Quota maximum</div>
+			</div>
+			<div class="stat">
+				<div class="valeur" th:text="${placesRestantes}">0</div>
 				<div class="libelle">Places restantes</div>
-				<div class="valeur" th:text="${quotaRestant}">0</div>
 			</div>
 			<div class="stat">
-				<div class="libelle">Total PFE encadrés</div>
-				<div class="valeur" th:text="${#lists.size(pfes)}">0</div>
+				<div class="valeur" th:text="${#lists.size(participations)}">0</div>
+				<div class="libelle">Participations à des jurys</div>
 			</div>
 		</div>
 
+		<div class="alerte alerte-info">
+			Date limite de désistement :
+			<strong th:text="${#temporals.format(parametres.dateLimiteDesistement, 'dd/MM/yyyy')}"></strong>
+			<span th:unless="${desistementAutorise}">(dépassée)</span>
+		</div>
+
 		<div class="carte">
-			<div class="actions" style="justify-content: space-between; align-items: center;">
-				<h2>Mes PFE encadrés</h2>
-				<a class="bouton" th:href="@{/enseignant/sujets}">Choisir un sujet disponible</a>
-			</div>
-
-			<p class="vide" th:if="${#lists.isEmpty(pfes)}">Vous n'encadrez aucun PFE pour le moment.</p>
-
+			<h2>PFE encadrés</h2>
+			<p class="vide" th:if="${#lists.isEmpty(pfes)}">Vous n'encadrez aucun PFE pour le moment.
+				<a th:href="@{/enseignant/sujets}">Consulter les sujets disponibles</a></p>
 			<table th:unless="${#lists.isEmpty(pfes)}">
 				<tr>
 					<th>Titre</th>
 					<th>Étudiant(s)</th>
 					<th>Entreprise</th>
-					<th>Filière / Niveau</th>
-					<th>Année</th>
 					<th>Statut</th>
-					<th>Action</th>
+					<th>Actions</th>
 				</tr>
 				<tr th:each="p : ${pfes}">
-					<td th:text="${p.titre}"></td>
+					<td><a th:href="@{/pfe/{id}(id=${p.id})}" th:text="${p.titre}"></a></td>
 					<td th:text="${p.nomsEtudiants}"></td>
 					<td th:text="${p.entreprise}"></td>
-					<td th:text="${p.filiere.libelle} + ' - ' + ${p.niveau.libelle}"></td>
-					<td th:text="${p.anneeUniversitaire}"></td>
 					<td><span th:replace="~{fragments/layout :: statut(${p.statut})}"></span></td>
 					<td>
-						<form th:if="${p.statut.name() == 'ENCADRE'}"
+						<form th:if="${p.statut.name() == 'ENCADRE' and desistementAutorise}"
 							th:action="@{/enseignant/pfe/{id}/desister(id=${p.id})}" method="post"
-							onsubmit="return confirm('Confirmer le désistement ? Le sujet redeviendra disponible.');">
-							<button type="submit" class="bouton bouton-danger bouton-petit"
-								th:disabled="${!desistementAutorise}">Se désister</button>
+							onsubmit="return confirm('Confirmer le désistement ?');">
+							<button type="submit" class="bouton bouton-danger bouton-petit">Se désister</button>
 						</form>
 					</td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte">
+			<h2>Mes jurys de soutenance</h2>
+			<p class="vide" th:if="${#lists.isEmpty(participations)}">Vous ne faites partie d'aucun jury.</p>
+			<table th:unless="${#lists.isEmpty(participations)}">
+				<tr>
+					<th>Date</th>
+					<th>Horaire</th>
+					<th>Salle</th>
+					<th>PFE</th>
+					<th>Mon rôle</th>
+				</tr>
+				<tr th:each="m : ${participations}">
+					<td th:text="${#temporals.format(m.soutenance.dateSoutenance, 'dd/MM/yyyy')}"></td>
+					<td th:text="${m.soutenance.heureDebut} + ' - ' + ${m.soutenance.heureFin}"></td>
+					<td th:text="${m.soutenance.salle}"></td>
+					<td><a th:href="@{/pfe/{id}(id=${m.soutenance.pfe.id})}" th:text="${m.soutenance.pfe.titre}"></a></td>
+					<td><span class="badge" th:text="${m.role.libelle}"></span></td>
 				</tr>
 			</table>
 		</div>

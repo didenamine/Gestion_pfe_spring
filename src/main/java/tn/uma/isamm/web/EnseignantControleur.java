@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tn.uma.isamm.entities.Enseignant;
 import tn.uma.isamm.services.GestionEncadrement;
 import tn.uma.isamm.services.GestionParametres;
+import tn.uma.isamm.services.GestionSoutenances;
 import tn.uma.isamm.services.GestionUtilisateurs;
 import tn.uma.isamm.services.RegleMetierException;
 
@@ -28,17 +29,20 @@ public class EnseignantControleur {
 	@Autowired
 	private GestionEncadrement gestionEncadrement;
 	@Autowired
+	private GestionSoutenances gestionSoutenances;
+	@Autowired
 	private GestionParametres gestionParametres;
 
 	@GetMapping("/tableau-bord")
 	public String tableauBord(Principal principal, Model model) {
 		Enseignant enseignant = gestionUtilisateurs.chercherEnseignant(principal.getName());
-		long nbEncadres = gestionEncadrement.compterEncadres(enseignant);
+		long encadres = gestionEncadrement.compterEncadres(enseignant);
 		model.addAttribute("enseignant", enseignant);
-		model.addAttribute("nbEncadres", nbEncadres);
-		model.addAttribute("quotaRestant", Math.max(0, enseignant.getQuotaMax() - nbEncadres));
-		model.addAttribute("annee", gestionParametres.getAnneeUniversitaire());
 		model.addAttribute("pfes", gestionEncadrement.listerPfesEncadres(enseignant));
+		model.addAttribute("participations", gestionSoutenances.participations(enseignant));
+		model.addAttribute("encadres", encadres);
+		model.addAttribute("placesRestantes", Math.max(0, enseignant.getQuotaMax() - encadres));
+		model.addAttribute("parametres", gestionParametres.getParametres());
 		model.addAttribute("desistementAutorise", gestionParametres.desistementAutorise());
 		return "enseignant/tableau-bord";
 	}
@@ -64,6 +68,20 @@ public class EnseignantControleur {
 			redirectAttributes.addFlashAttribute("erreur", e.getMessage());
 		}
 		return "redirect:/enseignant/sujets";
+	}
+
+	@PostMapping("/sujets/{id}/choisir")
+	public String choisirSujetDepuisDetail(@PathVariable Long id, Principal principal,
+			RedirectAttributes redirectAttributes) {
+		try {
+			Enseignant enseignant = gestionUtilisateurs.chercherEnseignant(principal.getName());
+			gestionEncadrement.choisirSujet(enseignant.getId(), id);
+			redirectAttributes.addFlashAttribute("message", "Vous êtes désormais l'encadrant de ce PFE");
+		} catch (RegleMetierException e) {
+			redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+			return "redirect:/enseignant/sujets";
+		}
+		return "redirect:/enseignant/tableau-bord";
 	}
 
 	@PostMapping("/pfe/{id}/desister")
