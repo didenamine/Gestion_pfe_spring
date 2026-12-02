@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Résultat de soutenance')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Résultat de la soutenance</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="carte">
+			<h2 th:text="${soutenance.pfe.titre}"></h2>
+			<p>
+				<strong>Étudiant(s) :</strong> <span th:text="${soutenance.pfe.nomsEtudiants}"></span><br>
+				<strong>Soutenance :</strong>
+				<span th:text="${#temporals.format(soutenance.dateSoutenance, 'dd/MM/yyyy')} + ', ' + ${soutenance.heureDebut} + ' - ' + ${soutenance.heureFin} + ', salle ' + ${soutenance.salle}"></span>
+			</p>
+		</div>
+
+		<div class="carte" th:if="${soutenance.resultat != null and soutenance.resultat.valide}">
+			<div class="alerte alerte-succes">Résultat validé le
+				<span th:text="${#temporals.format(soutenance.resultat.dateValidation, 'dd/MM/yyyy')}"></span> : le PFE est soutenu.</div>
+			<div class="note" th:text="${soutenance.resultat.note} + ' / 20'"></div>
+			<p><strong>Mention :</strong> <span th:text="${soutenance.resultat.mention.libelle}"></span></p>
+			<p><strong>Remarques :</strong> <span th:text="${soutenance.resultat.remarques}"></span></p>
+		</div>
+
+		<div class="carte" th:unless="${soutenance.resultat != null and soutenance.resultat.valide}">
+			<form class="formulaire" th:action="@{/admin/soutenances/{id}/resultat(id=${soutenance.id})}"
+				th:object="${resultatForm}" method="post">
+				<div class="ligne">
+					<div class="champ">
+						<label for="note">Note sur 20</label>
+						<input type="number" step="0.25" min="0" max="20" th:field="*{note}">
+						<span class="erreur-champ" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></span>
+					</div>
+					<div class="champ">
+						<label for="mention">Mention</label>
+						<select th:field="*{mention}">
+							<option value="">-- Choisir --</option>
+							<option th:each="m : ${mentions}" th:value="${m}" th:text="${m.libelle}"></option>
+						</select>
+						<span class="erreur-champ" th:if="${#fields.hasErrors('mention')}" th:errors="*{mention}"></span>
+					</div>
+				</div>
+				<div class="champ">
+					<label for="remarques">Remarques du jury</label>
+					<textarea th:field="*{remarques}"></textarea>
+					<span class="erreur-champ" th:if="${#fields.hasErrors('remarques')}" th:errors="*{remarques}"></span>
+				</div>
+				<div class="actions">
+					<button type="submit" class="bouton">Enregistrer</button>
+					<a class="bouton bouton-secondaire" th:href="@{/admin/soutenances}">Retour</a>
+				</div>
+			</form>
+			<form th:if="${soutenance.resultat != null}" style="margin-top: 16px"
+				th:action="@{/admin/soutenances/{id}/resultat/valider(id=${soutenance.id})}" method="post"
+				onsubmit="return confirm('Après validation, le résultat sera publié et ne pourra plus être modifié. Continuer ?');">
+				<button type="submit" class="bouton bouton-succes">Valider et publier le résultat</button>
+			</form>
+		</div>
+	</main>
+</body>
+</html>
