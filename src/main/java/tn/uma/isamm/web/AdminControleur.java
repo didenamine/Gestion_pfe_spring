@@ -20,6 +20,8 @@ import jakarta.validation.Valid;
 import tn.uma.isamm.dto.UtilisateurForm;
 import tn.uma.isamm.entities.Role;
 import tn.uma.isamm.services.GestionParametres;
+import tn.uma.isamm.services.GestionSoutenances;
+import tn.uma.isamm.services.GestionTableauBord;
 import tn.uma.isamm.services.GestionUtilisateurs;
 import tn.uma.isamm.services.RegleMetierException;
 
@@ -30,7 +32,23 @@ public class AdminControleur {
 	@Autowired
 	GestionUtilisateurs gestionUtilisateurs;
 	@Autowired
+	GestionTableauBord gestionTableauBord;
+	@Autowired
+	GestionSoutenances gestionSoutenances;
+	@Autowired
 	GestionParametres gestionParametres;
+
+	@GetMapping("/tableau-bord")
+	public String tableauBord(Model model) {
+		model.addAttribute("statuts", gestionTableauBord.compterParStatut());
+		model.addAttribute("sansEncadrant", gestionTableauBord.nombreSansEncadrant());
+		model.addAttribute("charges", gestionTableauBord.chargeEnseignants());
+		model.addAttribute("soutenances", gestionSoutenances.listerSoutenances());
+		model.addAttribute("resultatsValides", gestionTableauBord.nombreResultatsValides());
+		model.addAttribute("moyenne", gestionTableauBord.moyenneGenerale());
+		model.addAttribute("mentions", gestionTableauBord.repartitionMentions());
+		return "admin/tableau-bord";
+	}
 
 	@GetMapping("/utilisateurs")
 	public String utilisateurs(@RequestParam(required = false) Role role, @RequestParam(defaultValue = "0") int page,

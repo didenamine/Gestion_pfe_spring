@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord administrateur')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Tableau de bord administrateur</h1>
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
+		<div class="grille">
+			<div class="stat" th:each="entree : ${statuts}">
+				<div class="valeur" th:text="${entree.value}">0</div>
+				<div class="libelle" th:text="${entree.key.libelle}"></div>
+			</div>
+			<div class="stat">
+				<div class="valeur" th:text="${sansEncadrant}">0</div>
+				<div class="libelle">Sans encadrant</div>
+			</div>
+		</div>
+
+		<div class="carte">
+			<h2>Charge des enseignants</h2>
+			<table>
+				<tr>
+					<th>Enseignant</th>
+					<th>Encadrés / quota</th>
+					<th>Charge</th>
+					<th>Restant</th>
+				</tr>
+				<tr th:each="c : ${charges}">
+					<td th:text="${c.enseignant.nomComplet}"></td>
+					<td th:text="${c.encadres} + ' / ' + ${c.enseignant.quotaMax}"></td>
+					<td>
+						<div th:class="${c.placesRestantes == 0} ? 'jauge pleine' : 'jauge'">
+							<span th:style="'width:' + ${c.pourcentage} + '%'"></span>
+						</div>
+					</td>
+					<td th:text="${c.placesRestantes}"></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte">
+			<h2>Soutenances planifiées</h2>
+			<p class="vide" th:if="${#lists.isEmpty(soutenances)}">Aucune soutenance planifiée.</p>
+			<table th:unless="${#lists.isEmpty(soutenances)}">
+				<tr>
+					<th>Date</th>
+					<th>Salle</th>
+					<th>PFE</th>
+				</tr>
+				<tr th:each="s : ${soutenances}">
+					<td th:text="${#temporals.format(s.dateSoutenance, 'dd/MM/yyyy')} + ' ' + ${s.heureDebut}"></td>
+					<td th:text="${s.salle}"></td>
+					<td><a th:href="@{/pfe/{id}(id=${s.pfe.id})}" th:text="${s.pfe.titre}"></a></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte">
+			<h2>Synthèse des résultats</h2>
+			<div class="grille">
+				<div class="stat">
+					<div class="valeur" th:text="${resultatsValides}">0</div>
+					<div class="libelle">Résultats publiés</div>
+				</div>
+				<div class="stat">
+					<div class="valeur" th:text="${moyenne != null} ? ${#numbers.formatDecimal(moyenne, 1, 2)} : '-'">-</div>
+					<div class="libelle">Moyenne générale</div>
+				</div>
+			</div>
+			<table>
+				<tr>
+					<th>Mention</th>
+					<th>Nombre</th>
+				</tr>
+				<tr th:each="m : ${mentions}">
+					<td th:text="${m.key}"></td>
+					<td th:text="${m.value}"></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="carte">
+			<h2>Exports</h2>
+			<div class="actions">
+				<a class="bouton bouton-secondaire" th:href="@{/admin/export/affectations}">Exporter les affectations (CSV)</a>
+				<a class="bouton bouton-secondaire" th:href="@{/admin/export/resultats}">Exporter les résultats (CSV)</a>
+			</div>
+		</div>
+	</main>
+</body>
+</html>
