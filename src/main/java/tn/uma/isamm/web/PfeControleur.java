@@ -18,6 +18,7 @@ import tn.uma.isamm.entities.Pfe;
 import tn.uma.isamm.entities.StatutPfe;
 import tn.uma.isamm.entities.Utilisateur;
 import tn.uma.isamm.services.GestionPfe;
+import tn.uma.isamm.services.GestionResultats;
 import tn.uma.isamm.services.GestionUtilisateurs;
 import tn.uma.isamm.services.RegleMetierException;
 
@@ -25,6 +26,8 @@ import tn.uma.isamm.services.RegleMetierException;
 public class PfeControleur {
 	@Autowired
 	GestionPfe gestionPfe;
+	@Autowired
+	GestionResultats gestionResultats;
 	@Autowired
 	GestionUtilisateurs gestionUtilisateurs;
 
@@ -56,6 +59,10 @@ public class PfeControleur {
 		Utilisateur utilisateur = gestionUtilisateurs.chercherParEmail(principal.getName());
 		Pfe pfe = gestionPfe.consulterPfe(id, utilisateur);
 		model.addAttribute("pfe", pfe);
+		if (gestionResultats.peutConsulter(utilisateur, pfe)) {
+			model.addAttribute("accesResultat", true);
+			model.addAttribute("resultat", gestionResultats.consulter(utilisateur, pfe));
+		}
 		return "pfe/details";
 	}
 }

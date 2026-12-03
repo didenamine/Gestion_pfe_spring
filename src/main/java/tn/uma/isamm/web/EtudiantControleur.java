@@ -20,6 +20,7 @@ import tn.uma.isamm.entities.Etudiant;
 import tn.uma.isamm.entities.Pfe;
 import tn.uma.isamm.entities.StatutPfe;
 import tn.uma.isamm.services.GestionPfe;
+import tn.uma.isamm.services.GestionResultats;
 import tn.uma.isamm.services.GestionUtilisateurs;
 import tn.uma.isamm.services.RegleMetierException;
 
@@ -31,6 +32,8 @@ public class EtudiantControleur {
 	GestionUtilisateurs gestionUtilisateurs;
 	@Autowired
 	GestionPfe gestionPfe;
+	@Autowired
+	GestionResultats gestionResultats;
 
 	@GetMapping("/tableau-bord")
 	public String tableauBord(Principal principal, Model model) {
@@ -39,6 +42,9 @@ public class EtudiantControleur {
 		model.addAttribute("etudiant", etudiant);
 		model.addAttribute("pfe", pfe);
 		model.addAttribute("invitations", gestionPfe.invitationsEnAttente(etudiant));
+		if (pfe != null && pfe.getSoutenance() != null) {
+			model.addAttribute("resultat", gestionResultats.consulter(etudiant, pfe));
+		}
 		return "etudiant/tableau-bord";
 	}
 

@@ -3,14 +3,18 @@ package tn.uma.isamm.services;
 import java.time.LocalDate;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tn.uma.isamm.dto.ResultatForm;
+import tn.uma.isamm.entities.Pfe;
 import tn.uma.isamm.entities.Resultat;
+import tn.uma.isamm.entities.Role;
 import tn.uma.isamm.entities.Soutenance;
 import tn.uma.isamm.entities.StatutPfe;
+import tn.uma.isamm.entities.Utilisateur;
 import tn.uma.isamm.repositories.ResultatRepository;
 import tn.uma.isamm.repositories.SoutenanceRepository;
 
@@ -62,5 +66,31 @@ public class GestionResultats {
 		r.setDateValidation(LocalDate.now());
 		gestionPfe.changerStatut(s.getPfe(), StatutPfe.SOUTENU);
 		return resultatRepository.save(r);
+	}
+
+	public boolean peutConsulter(Utilisateur utilisateur, Pfe pfe) {
+		if (utilisateur.getRole() == Role.ADMINISTRATEUR) {
+			return true;
+		}
+		Soutenance s = pfe.getSoutenance();
+		if (s == null) {
+			return false;
+		}
+		if (utilisateur.getRole() == Role.ENSEIGNANT) {
+			return s.contientMembre(utilisateur.getId());
+		}
+		return pfe.contientEtudiant(utilisateur.getId());
+	}
+
+	public Resultat consulter(Utilisateur utilisateur, Pfe pfe) {
+		if (!peutConsulter(utilisateur, pfe)) {
+			throw new AccessDeniedException("Le résultat de ce PFE est confidentiel");
+		}
+		Soutenance s = pfe.getSoutenance();
+		Resultat r = s == null ? null : s.getResultat();
+		if (r != null && utilisateur.getRole() == Role.ETUDIANT && !r.isValide()) {
+			return null;
+		}
+		return r;
 	}
 }
