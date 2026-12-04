@@ -26,6 +26,8 @@ public class GestionEncadrement {
 	private GestionParametres gestionParametres;
 	@Autowired
 	private GestionPfe gestionPfe;
+	@Autowired
+	private GestionNotifications gestionNotifications;
 
 	@PreAuthorize("hasRole('ENSEIGNANT')")
 	public Page<Pfe> listerSujetsDisponibles(int page) {
@@ -95,5 +97,6 @@ public class GestionEncadrement {
 		pfe.setEncadrant(enseignant);
 		gestionPfe.changerStatut(pfe, StatutPfe.ENCADRE);
 		pfeRepository.save(pfe);
+		gestionNotifications.encadrantChoisi(pfe);
 	}
 }

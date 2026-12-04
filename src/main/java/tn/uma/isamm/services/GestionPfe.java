@@ -32,6 +32,8 @@ public class GestionPfe {
 	EtudiantRepository etudiantRepository;
 	@Autowired
 	GestionParametres gestionParametres;
+	@Autowired
+	GestionNotifications gestionNotifications;
 
 	private static final Set<String> CHAMPS_TRI = Set.of("titre", "entreprise", "statut", "filiere", "dateDepot",
 			"anneeUniversitaire");
@@ -138,6 +140,7 @@ public class GestionPfe {
 		}
 		changerStatut(pfe, StatutPfe.VALIDE);
 		pfeRepository.save(pfe);
+		gestionNotifications.sujetValide(pfe);
 		return pfe;
 	}
 

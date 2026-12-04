@@ -33,6 +33,8 @@ public class GestionSoutenances {
 	@Autowired
 	GestionPfe gestionPfe;
 	@Autowired
+	GestionNotifications gestionNotifications;
+	@Autowired
 	GestionUtilisateurs gestionUtilisateurs;
 
 	public Soutenance chercherSoutenance(Long id) {
@@ -89,6 +91,7 @@ public class GestionSoutenances {
 		pfe.setSoutenance(s);
 		soutenanceRepository.save(s);
 		pfeRepository.save(pfe);
+		gestionNotifications.convocation(s);
 		return s;
 	}
 
