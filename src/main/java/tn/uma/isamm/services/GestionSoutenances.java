@@ -1,9 +1,12 @@
 package tn.uma.isamm.services;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,9 +36,9 @@ public class GestionSoutenances {
 	@Autowired
 	GestionPfe gestionPfe;
 	@Autowired
-	GestionNotifications gestionNotifications;
-	@Autowired
 	GestionUtilisateurs gestionUtilisateurs;
+	@Autowired
+	GestionNotifications gestionNotifications;
 
 	public Soutenance chercherSoutenance(Long id) {
 		return soutenanceRepository.findById(id)
@@ -139,5 +142,21 @@ public class GestionSoutenances {
 						+ " est déjà membre d'un autre jury sur ce créneau");
 			}
 		}
+	}
+
+	public LocalDate debutSemaine(LocalDate date) {
+		return date.with(DayOfWeek.MONDAY);
+	}
+
+	public Map<LocalDate, List<Soutenance>> planningSemaine(LocalDate lundi) {
+		Map<LocalDate, List<Soutenance>> planning = new LinkedHashMap<>();
+		for (int i = 0; i < 6; i++) {
+			planning.put(lundi.plusDays(i), new ArrayList<>());
+		}
+		for (Soutenance s : soutenanceRepository.findByDateSoutenanceBetweenOrderByDateSoutenanceAscHeureDebutAsc(lundi,
+				lundi.plusDays(5))) {
+			planning.get(s.getDateSoutenance()).add(s);
+		}
+		return planning;
 	}
 }

@@ -18,11 +18,13 @@
 			<th:block sec:authorize="hasRole('ENSEIGNANT')">
 				<a th:href="@{/enseignant/tableau-bord}">Tableau de bord</a>
 				<a th:href="@{/enseignant/sujets}">Sujets disponibles</a>
+				<a th:href="@{/soutenances/calendrier}">Calendrier</a>
 			</th:block>
 			<th:block sec:authorize="hasRole('ADMINISTRATEUR')">
 				<a th:href="@{/admin/tableau-bord}">Tableau de bord</a>
 				<a th:href="@{/admin/pfe}">PFE</a>
 				<a th:href="@{/admin/soutenances}">Soutenances</a>
+				<a th:href="@{/soutenances/calendrier}">Calendrier</a>
 				<a th:href="@{/admin/utilisateurs}">Utilisateurs</a>
 				<a th:href="@{/admin/parametres}">Paramètres</a>
 			</th:block>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Calendrier des soutenances')}"></head>
+<body>
+	<header th:replace="~{fragments/layout :: menu}"></header>
+	<main class="contenu">
+		<h1>Planning hebdomadaire des soutenances</h1>
+		<div class="carte">
+			<div class="actions">
+				<a class="bouton bouton-secondaire" th:href="@{/soutenances/calendrier(date=${semainePrecedente})}">&laquo; Semaine précédente</a>
+				<strong th:text="'Semaine du ' + ${#temporals.format(lundi, 'dd/MM/yyyy')}"></strong>
+				<a class="bouton bouton-secondaire" th:href="@{/soutenances/calendrier(date=${semaineSuivante})}">Semaine suivante &raquo;</a>
+				<a class="bouton bouton-secondaire" th:href="@{/soutenances/calendrier}">Aujourd'hui</a>
+			</div>
+		</div>
+		<div class="calendrier">
+			<div class="jour" th:each="jour : ${planning}">
+				<div class="entete-jour">
+					<span th:text="${#temporals.dayOfWeekName(jour.key)}"></span>
+					<strong th:text="${#temporals.format(jour.key, 'dd/MM')}"></strong>
+				</div>
+				<p class="vide" th:if="${#lists.isEmpty(jour.value)}">-</p>
+				<div class="creneau" th:each="s : ${jour.value}">
+					<div class="heure" th:text="${s.heureDebut} + ' - ' + ${s.heureFin}"></div>
+					<a th:href="@{/pfe/{id}(id=${s.pfe.id})}" th:text="${s.pfe.titre}"></a>
+					<div class="aide" th:text="'Salle ' + ${s.salle}"></div>
+					<div class="aide" th:text="${s.pfe.nomsEtudiants}"></div>
+				</div>
+			</div>
+		</div>
+	</main>
+</body>
+</html>
