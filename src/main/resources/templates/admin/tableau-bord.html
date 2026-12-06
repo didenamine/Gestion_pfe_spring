@@ -79,6 +79,9 @@
 					<td th:text="${m.value}"></td>
 				</tr>
 			</table>
+			<div class="graphique">
+				<canvas id="graphiqueMentions"></canvas>
+			</div>
 		</div>
 
 		<div class="carte">
@@ -89,5 +92,10 @@
 			</div>
 		</div>
 	</main>
+	<script th:src="@{/js/chart.umd.min.js}"></script>
+	<script th:src="@{/js/statistiques.js}"></script>
+	<script th:inline="javascript">
+		dessinerGraphique("graphiqueMentions", "doughnut", [[${mentions.keySet()}]], [[${mentions.values()}]], "Mentions");
+	</script>
 </body>
 </html>
