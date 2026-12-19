@@ -10,6 +10,7 @@ Projet de Développement Web Avancé (3INLOG) : application web de gestion du cy
 - Thymeleaf et Thymeleaf Extras Spring Security
 - Bean Validation (`@Valid`)
 - Spring Mail (notifications)
+- JWT (jjwt 0.12) pour l'API REST `/api/**`
 - Chart.js (intégré statiquement)
 
 ## Lancement
@@ -57,6 +58,28 @@ Des données de démonstration sont créées au premier démarrage (base vide).
 
 Désactivées par défaut. Pour les activer, renseigner `spring.mail.username`, `spring.mail.password` et passer `app.mail.actif=true` dans `application.properties`.
 
+## API REST sécurisée par JWT
+
+En plus de l'application web (formulaire de connexion, session et CSRF), une API REST sans état est disponible sous `/api/**`. Elle est protégée par une chaîne Spring Security dédiée : le client obtient un jeton JWT (signé HS256, valable 30 minutes) puis l'envoie dans l'en-tête `Authorization: Bearer <jeton>`. Les rôles sont vérifiés avec `@PreAuthorize`.
+
+| Endpoint | Accès |
+|---|---|
+| `POST /api/auth/login` | public : `{"email": "...", "motDePasse": "..."}` renvoie `{"token": "..."}` |
+| `GET /api/me` | tout utilisateur authentifié |
+| `GET /api/etudiant/pfe` | ETUDIANT : son PFE |
+| `GET /api/enseignant/pfes` | ENSEIGNANT : les PFE qu'il encadre |
+| `GET /api/admin/pfes` | ADMINISTRATEUR : tous les PFE |
+
+Sans jeton valide : 401. Rôle insuffisant : 403. Les résultats (note, mention) ne sont pas exposés par l'API.
+
+```
+TOKEN=$(curl -s -X POST localhost:8080/api/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"admin@isamm.tn","motDePasse":"admin123"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+curl -i localhost:8080/api/admin/pfes -H "Authorization: Bearer $TOKEN"
+```
+
+En production, définir la clé de signature avec la variable d'environnement `JWT_SECRET`.
+
 ## Structure
 
 ```
@@ -65,6 +88,6 @@ tn.uma.isamm
 ├── repositories    interfaces Spring Data JPA
 ├── dto             objets de formulaire validés
 ├── services        logique métier et règles de gestion
-├── security        configuration Spring Security
-└── web             contrôleurs Spring MVC
+├── security        configuration Spring Security, service et filtre JWT
+└── web             contrôleurs Spring MVC (et web.api : contrôleurs REST JWT)
 ```
